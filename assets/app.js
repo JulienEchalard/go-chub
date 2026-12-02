@@ -13,6 +13,18 @@ href: "protocoles/gynecologie/index.html",
 keywords: "protocole gynécologie gynecologie pdf"
 },
 {
+  title: "Hémorragie fœto-maternelle — Kleihauer",
+  subtitle: "Volume sanguin fœtal perdu et évolution du Kleihauer",
+  href: "calculateurs.html#kleihauer",
+  keywords: "kleihauer hémorragie foeto fœto maternelle hfm anémie fœtale ml/kg"
+},
+{
+  title: "Amikacine — Poids ajusté et posologie",
+  subtitle: "Calcul du poids ajusté et de la dose totale",
+  href: "calculateurs.html#amikacine",
+  keywords: "amikacine aminoside poids ajusté poids idéal obésité imc posologie antibiotique"
+},
+{
 title: "EPF et biométries OMS",
 subtitle: "PC, PA, LF et EPF",
 href: "calculateurs.html#oms",
