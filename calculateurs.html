@@ -270,6 +270,53 @@
     À interpréter selon la méthode et les unités du laboratoire.
   </p>
 </section>
+  <section id="amikacine" class="panel">
+  <span class="badge">Protocole CHUB</span>
+  <h2>Amikacine — Poids ajusté et posologie</h2>
+
+  <p>Calcul du poids ajusté chez la patiente obèse.</p>
+
+  <div class="formgrid">
+    <div class="field">
+      <label>Taille (cm)</label>
+      <input id="amik-taille" type="number" min="1"
+        step="0.1" oninput="calculateAmikacine()">
+    </div>
+
+    <div class="field">
+      <label>Poids réel (kg)</label>
+      <input id="amik-poids" type="number" min="1"
+        step="0.1" oninput="calculateAmikacine()">
+    </div>
+
+    <div class="field">
+      <label>Posologie souhaitée (mg/kg) — facultatif</label>
+      <input id="amik-dose" type="number" min="0.1"
+        step="0.1" oninput="calculateAmikacine()">
+    </div>
+  </div>
+
+  <div class="buttonrow">
+    <button class="button" onclick="copyAmikacine()">
+      📋 Copier
+    </button>
+    <button class="button secondary" onclick="resetAmikacine()">
+      Effacer
+    </button>
+  </div>
+
+  <div id="amik-results" class="results hidden"></div>
+
+  <p class="source">
+    Poids idéal = 45,4 + 0,89 × (taille en cm − 152,4).
+    Poids ajusté = poids idéal + 0,40 × (poids réel − poids idéal).
+    Référence : CHUB_DOC_PT_0071, version 2, annexe 4.
+    Calcul destiné aux patientes obèses.
+    La dose calculée ne constitue pas une recommandation
+    posologique. Tenir compte de la fonction rénale
+    et des dosages sériques.
+  </p>
+</section>
 </main>
 
 <footer>GO-CHUB</footer>
@@ -974,6 +1021,99 @@ function resetKleihauer() {
   const box = document.getElementById('kh-results');
   box.innerHTML = '';
   box.classList.add('hidden');
+}
+  let lastAmikText = '';
+
+function calculateAmikacine() {
+  const taille = document.getElementById('amik-taille').valueAsNumber;
+  const poids = document.getElementById('amik-poids').valueAsNumber;
+  const doseInput = document.getElementById('amik-dose');
+  const dose = doseInput.valueAsNumber;
+  const box = document.getElementById('amik-results');
+
+  lastAmikText = '';
+  box.innerHTML = '';
+  box.classList.add('hidden');
+
+  if (!Number.isFinite(taille) || !Number.isFinite(poids)
+      || taille <= 0 || poids <= 0) return;
+
+  const imc = poids / Math.pow(taille / 100, 2);
+  const ideal = 45.4 + 0.89 * (taille - 152.4);
+  const ajuste = ideal + 0.40 * (poids - ideal);
+
+  if (ideal <= 0 || ajuste <= 0) return;
+
+  const fmt = n => n.toFixed(1).replace('.', ',');
+
+  let html = `
+    <div class="result-card">
+      <span>IMC calculé</span>
+      <strong>${fmt(imc)} kg/m²</strong>
+    </div>
+
+    <div class="result-card">
+      <span>Poids idéal</span>
+      <strong>${fmt(ideal)} kg</strong>
+    </div>
+
+    <div class="result-card" style="background:#eaf3fa;border-color:#9fc9dc">
+      <span>Poids ajusté</span>
+      <strong>${fmt(ajuste)} kg</strong>
+    </div>
+  `;
+
+  lastAmikText =
+    `Taille : ${fmt(taille)} cm\n` +
+    `Poids réel : ${fmt(poids)} kg\n` +
+    `IMC calculé : ${fmt(imc)} kg/m²\n` +
+    `Poids idéal : ${fmt(ideal)} kg\n` +
+    `Poids ajusté : ${fmt(ajuste)} kg`;
+
+  if (Number.isFinite(dose) && dose > 0) {
+    const total = ajuste * dose;
+
+    html += `
+      <div class="result-card" style="background:#eaf3fa;border-color:#9fc9dc">
+        <span>Dose totale calculée · ${fmt(dose)} mg/kg</span>
+        <strong>${Math.round(total)} mg</strong>
+      </div>
+    `;
+
+    lastAmikText +=
+      `\nPosologie saisie : ${fmt(dose)} mg/kg` +
+      `\nDose totale calculée : ${Math.round(total)} mg`;
+  }
+
+  if (imc < 30) {
+    html += `
+      <div class="notice">
+        Attention : IMC calculé inférieur à 30.
+        Vérifier l'indication du poids ajusté.
+      </div>
+    `;
+    lastAmikText += '\nAttention : IMC calculé inférieur à 30.';
+  }
+
+  box.innerHTML = html;
+  box.classList.remove('hidden');
+}
+
+async function copyAmikacine() {
+  if (!lastAmikText) return;
+  try {
+    await navigator.clipboard.writeText(lastAmikText);
+  } catch (e) {
+    alert('Impossible de copier les résultats.');
+  }
+}
+
+function resetAmikacine() {
+  ['amik-taille', 'amik-poids', 'amik-dose'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+
+  calculateAmikacine();
 }
 </script>
 </body>
